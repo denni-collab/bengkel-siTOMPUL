@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const password = document.getElementById("password").value.trim();
 
     // Akun admin default (nanti bisa Anda ubah sesuai keinginan)
-    if (username === "admin" && password === "bengkel123") {
+    if (username === "frengki" && password === "tompul12") {
       // Tandai bahwa admin sudah login di browser ini
       localStorage.setItem("bengkel_login", "true");
       localStorage.setItem("bengkel_user", username);
