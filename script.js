@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }, 600);
     } else {
       loginMessage.style.color = "red";
-      loginMessage.textContent = "Username atau password salah! (Coba: admin / bengkel123)";
+      loginMessage.textContent = "Username atau password salah!";
     }
   });
 });
