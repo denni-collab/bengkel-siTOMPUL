@@ -4,22 +4,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (!loginForm) return;
 
+  // Daftar akun admin (tambahkan baris baru jika ingin menambah admin)
+  const daftarAdmin = {
+    "frengki": "tompul12",
+    "julius": "julius12",
+    "mekanik": "mekanik123"
+  };
+
   loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
     const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value.trim();
 
-    // Akun admin default (nanti bisa Anda ubah sesuai keinginan)
-    if (username === "frengki" && password === "tompul12") {
-      // Tandai bahwa admin sudah login di browser ini
+    // Cek apakah username ada di daftarAdmin dan passwordnya cocok
+    if (daftarAdmin[username] && daftarAdmin[username] === password) {
       localStorage.setItem("bengkel_login", "true");
       localStorage.setItem("bengkel_user", username);
 
       loginMessage.style.color = "green";
       loginMessage.textContent = "Login berhasil! Membuka dashboard...";
 
-      // Pindah ke halaman dashboard.html
       setTimeout(() => {
         window.location.href = "dashboard.html";
       }, 600);
