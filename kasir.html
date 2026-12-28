@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bengkel Sitompul - Kasir / Nota Servis</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; }
+    header { background: #0f172a; color: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h2 { margin: 0; font-size: 20px; }
+    nav { background: #1e293b; padding: 10px 25px; display: flex; gap: 10px; flex-wrap: wrap; }
+    nav a { color: #cbd5e1; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-size: 14px; font-weight: bold; }
+    nav a:hover { background: #334155; color: white; }
+    nav a.active { background: #2563eb; color: white; }
+    .container { max-width: 1000px; margin: 20px auto; padding: 0 15px; }
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    .card h3 { margin-top: 0; color: #0f172a; }
+    input, select, button { padding: 9px 12px; margin: 4px 2px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    button { background: #2563eb; color: white; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { background: #1d4ed8; }
+    .btn-success { background: #16a34a; }
+    .btn-success:hover { background: #15803d; }
+    .btn-logout { background: #475569; }
+    .btn-logout:hover { background: #334155; }
+    .btn-print { background: #0f172a; }
+    .btn-print:hover { background: #1e293b; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border: 1px solid #e2e8f0; padding: 9px 10px; text-align: left; }
+    th { background: #f8fafc; color: #475569; }
+    .table-wrap { overflow-x: auto; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="no-print">
+    <h2>🔧 Bengkel Sitompul</h2>
+    <div>
+      <span id="userLabel" style="margin-right: 12px; font-size: 14px;"></span>
+      <button class="btn-logout" onclick="logout()">Keluar</button>
+    </div>
+  </header>
+
+  <nav class="no-print">
+    <a href="dashboard.html">1. Master Sparepart & Jasa</a>
+    <a href="kasir.html" class="active">2. Kasir / Nota Servis</a>
+    <a href="riwayat.html">3. Riwayat & Laporan Omzet</a>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <h3>Kasir / Nota Servis</h3>
+      <div class="no-print">
+        <input type="text" id="namaPelanggan" placeholder="Nama Pelanggan">
+        <input type="text" id="platNomor" placeholder="Plat Nomor (cth: B 1234 XYZ)">
+        <br>
+        <select id="pilihItem"></select>
+        <input type="number" id="qtyItem" value="1" min="1" style="width: 70px;">
+        <button onclick="tambahKeKeranjang()">+ Tambah ke Nota</button>
+      </div>
+
+      <div id="areaNota" style="margin-top: 16px;">
+        <p><strong>Bengkel Sitompul</strong></p>
+        <p><strong>Pelanggan:</strong> <span id="notaPelanggan">-</span> | <strong>Plat:</strong> <span id="notaPlat">-</span></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Harga</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="tabelKeranjang"></tbody>
+          </table>
+        </div>
+        <h3>Total Bayar: Rp <span id="totalBayar">0</span></h3>
+      </div>
+
+      <div class="no-print">
+        <button class="btn-success" onclick="selesaikanServis()">✅ Selesaikan & Potong Stok</button>
+        <button class="btn-print" onclick="cetakNota()">🖨️ Cetak Nota</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (localStorage.getItem("bengkel_login") !== "true") {
+      window.location.href = "index.html";
+    }
+    document.getElementById("userLabel").innerText = "Admin: " + (localStorage.getItem("bengkel_user") || "admin");
+
+    function logout() {
+      localStorage.removeItem("bengkel_login");
+      window.location.href = "index.html";
+    }
+
+    let daftarItem = JSON.parse(localStorage.getItem("bengkel_items")) || [
+      { nama: "Oli MPX 1 0.8L", kategori: "Sparepart", harga: 55000, stok: 15 },
+      { nama: "Servis Ringan / Ganti Oli", kategori: "Jasa", harga: 35000, stok: 0 }
+    ];
+    let riwayatServis = JSON.parse(localStorage.getItem("bengkel_riwayat")) || [];
+    let keranjang = [];
+
+    function muatPilihanItem() {
+      const select = document.getElementById("pilihItem");
+      select.innerHTML = "";
+      daftarItem.forEach((item, index) => {
+        const infoStok = item.kategori === "Jasa" ? "Jasa" : `Stok: ${item.stok}`;
+        select.innerHTML += `<option value="${index}">${item.nama} - Rp ${Number(item.harga).toLocaleString("id-ID")} (${infoStok})</option>`;
+      });
+    }
+
+    function tambahKeKeranjang() {
+      const index = document.getElementById("pilihItem").value;
+      const qty = Number(document.getElementById("qtyItem").value);
+      const item = daftarItem[index];
+      if (!item || qty < 1) return;
+
+      if (item.kategori === "Sparepart" && qty > item.stok) {
+        return alert(`Stok ${item.nama} tidak cukup! Sisa: ${item.stok}`);
+      }
+
+      document.getElementById("notaPelanggan").innerText = document.getElementById("namaPelanggan").value || "-";
+      document.getElementById("notaPlat").innerText = document.getElementById("platNomor").value || "-";
+
+      keranjang.push({ indexAsli: index, nama: item.nama, kategori: item.kategori, harga: item.harga, qty, subtotal: item.harga * qty });
+      tampilkanKeranjang();
+    }
+
+    function tampilkanKeranjang() {
+      const tbody = document.getElementById("tabelKeranjang");
+      tbody.innerHTML = "";
+      let total = 0;
+
+      keranjang.forEach(k => {
+        total += k.subtotal;
+        tbody.innerHTML += `
+          <tr>
+            <td>${k.nama}</td>
+            <td>Rp ${k.harga.toLocaleString("id-ID")}</td>
+            <td>${k.qty}</td>
+            <td>Rp ${k.subtotal.toLocaleString("id-ID")}</td>
+          </tr>
+        `;
+      });
+      document.getElementById("totalBayar").innerText = total.toLocaleString("id-ID");
+    }
+
+    function selesaikanServis() {
+      if (keranjang.length === 0) return alert("Keranjang nota masih kosong!");
+
+      const pelanggan = document.getElementById("namaPelanggan").value.trim() || "Umum";
+      const plat = document.getElementById("platNomor").value.trim() || "-";
+      const totalTransaksi = keranjang.reduce((sum, item) => sum + item.subtotal, 0);
+
+      keranjang.forEach(k => {
+        if (k.kategori === "Sparepart") daftarItem[k.indexAsli].stok -= k.qty;
+      });
+
+      riwayatServis.unshift({
+        tanggal: new Date().toLocaleString("id-ID"),
+        pelanggan,
+        plat,
+        detail: keranjang.map(k => `${k.nama} (${k.qty}x)`).join(", "),
+        total: totalTransaksi
+      });
+
+      localStorage.setItem("bengkel_items", JSON.stringify(daftarItem));
+      localStorage.setItem("bengkel_riwayat", JSON.stringify(riwayatServis));
+
+      muatPilihanItem();
+      alert("Transaksi berhasil! Stok terpotong & masuk ke halaman Riwayat.");
+      keranjang = [];
+      document.getElementById("namaPelanggan").value = "";
+      document.getElementById("platNomor").value = "";
+      document.getElementById("notaPelanggan").innerText = "-";
+      document.getElementById("notaPlat").innerText = "-";
+      tampilkanKeranjang();
+    }
+
+    function cetakNota() {
+      window.print();
+    }
+
+    muatPilihanItem();
+  </script>
+</body>
+</html>
