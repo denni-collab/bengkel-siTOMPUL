@@ -6,35 +6,46 @@
   <title>Bengkel Sitompul - Riwayat & Laporan Omzet</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; }
-    header { background: #0f172a; color: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    header h2 { margin: 0; font-size: 20px; }
-    nav { background: #1e293b; padding: 10px 25px; display: flex; gap: 10px; flex-wrap: wrap; }
-    nav a { color: #cbd5e1; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-size: 14px; font-weight: bold; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; font-size: 15px; }
+    header { background: #0f172a; color: white; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    header h2 { margin: 0; font-size: 18px; }
+    .user-area { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    nav { background: #1e293b; padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+    nav a { color: #cbd5e1; text-decoration: none; padding: 9px 14px; border-radius: 6px; font-size: 14px; font-weight: bold; text-align: center; }
     nav a:hover { background: #334155; color: white; }
     nav a.active { background: #2563eb; color: white; }
-    .container { max-width: 1000px; margin: 20px auto; padding: 0 15px; }
-    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
-    .card h3 { margin-top: 0; color: #0f172a; }
-    button { padding: 9px 12px; margin: 4px 2px; border: none; border-radius: 6px; font-size: 14px; color: white; cursor: pointer; font-weight: bold; }
+    .container { max-width: 1000px; margin: 16px auto; padding: 0 12px; }
+    .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    .card h3 { margin: 0; color: #0f172a; font-size: 17px; }
+    button { padding: 11px 14px; border: none; border-radius: 8px; font-size: 15px; color: white; cursor: pointer; font-weight: bold; }
     .btn-danger { background: #dc2626; }
     .btn-danger:hover { background: #b91c1c; }
-    .btn-logout { background: #475569; }
+    .btn-logout { background: #475569; padding: 7px 12px; font-size: 13px; }
     .btn-logout:hover { background: #334155; }
     .omzet-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .omzet-badge { font-size: 16px; font-weight: bold; color: #16a34a; background: #f0fdf4; padding: 6px 14px; border-radius: 6px; border: 1px solid #bbf7d0; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-    th, td { border: 1px solid #e2e8f0; padding: 9px 10px; text-align: left; }
+    .omzet-badge { font-size: 16px; font-weight: bold; color: #16a34a; background: #f0fdf4; padding: 8px 14px; border-radius: 8px; border: 1px solid #bbf7d0; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
+    th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
     th { background: #f8fafc; color: #475569; }
-    .table-wrap { overflow-x: auto; }
+
+    /* Tampilan Khusus HP */
+    @media (max-width: 600px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .user-area { width: 100%; justify-content: space-between; }
+      nav a { flex: 1 1 100%; padding: 10px; }
+      .card { padding: 14px; }
+      .omzet-badge { width: 100%; text-align: center; }
+      .btn-danger { width: 100%; }
+    }
   </style>
 </head>
 <body>
 
   <header>
     <h2>🔧 Bengkel Sitompul</h2>
-    <div>
-      <span id="userLabel" style="margin-right: 12px; font-size: 14px;"></span>
+    <div class="user-area">
+      <span id="userLabel"></span>
       <button class="btn-logout" onclick="logout()">Keluar</button>
     </div>
   </header>
@@ -48,7 +59,7 @@
   <div class="container">
     <div class="card">
       <div class="omzet-header">
-        <h3 style="margin: 0;">Riwayat Servis & Laporan Omzet</h3>
+        <h3>Riwayat Servis & Laporan Omzet</h3>
         <div class="omzet-badge">Total Omzet: Rp <span id="totalOmzet">0</span></div>
       </div>
 
