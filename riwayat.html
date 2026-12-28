@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bengkel Sitompul - Riwayat & Laporan Omzet</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; }
+    header { background: #0f172a; color: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h2 { margin: 0; font-size: 20px; }
+    nav { background: #1e293b; padding: 10px 25px; display: flex; gap: 10px; flex-wrap: wrap; }
+    nav a { color: #cbd5e1; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-size: 14px; font-weight: bold; }
+    nav a:hover { background: #334155; color: white; }
+    nav a.active { background: #2563eb; color: white; }
+    .container { max-width: 1000px; margin: 20px auto; padding: 0 15px; }
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    .card h3 { margin-top: 0; color: #0f172a; }
+    button { padding: 9px 12px; margin: 4px 2px; border: none; border-radius: 6px; font-size: 14px; color: white; cursor: pointer; font-weight: bold; }
+    .btn-danger { background: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-logout { background: #475569; }
+    .btn-logout:hover { background: #334155; }
+    .omzet-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .omzet-badge { font-size: 16px; font-weight: bold; color: #16a34a; background: #f0fdf4; padding: 6px 14px; border-radius: 6px; border: 1px solid #bbf7d0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border: 1px solid #e2e8f0; padding: 9px 10px; text-align: left; }
+    th { background: #f8fafc; color: #475569; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h2>🔧 Bengkel Sitompul</h2>
+    <div>
+      <span id="userLabel" style="margin-right: 12px; font-size: 14px;"></span>
+      <button class="btn-logout" onclick="logout()">Keluar</button>
+    </div>
+  </header>
+
+  <nav>
+    <a href="dashboard.html">1. Master Sparepart & Jasa</a>
+    <a href="kasir.html">2. Kasir / Nota Servis</a>
+    <a href="riwayat.html" class="active">3. Riwayat & Laporan Omzet</a>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <div class="omzet-header">
+        <h3 style="margin: 0;">Riwayat Servis & Laporan Omzet</h3>
+        <div class="omzet-badge">Total Omzet: Rp <span id="totalOmzet">0</span></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Pelanggan</th>
+              <th>Plat</th>
+              <th>Detail Servis / Sparepart</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="tabelRiwayat"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top: 15px;">
+        <button class="btn-danger" onclick="hapusRiwayat()">🗑️ Reset Riwayat</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (localStorage.getItem("bengkel_login") !== "true") {
+      window.location.href = "index.html";
+    }
+    document.getElementById("userLabel").innerText = "Admin: " + (localStorage.getItem("bengkel_user") || "admin");
+
+    function logout() {
+      localStorage.removeItem("bengkel_login");
+      window.location.href = "index.html";
+    }
+
+    let riwayatServis = JSON.parse(localStorage.getItem("bengkel_riwayat")) || [];
+
+    function tampilkanRiwayat() {
+      const tbody = document.getElementById("tabelRiwayat");
+      tbody.innerHTML = "";
+      let omzet = 0;
+
+      riwayatServis.forEach(r => {
+        omzet += r.total;
+        tbody.innerHTML += `
+          <tr>
+            <td>${r.tanggal}</td>
+            <td>${r.pelanggan}</td>
+            <td>${r.plat}</td>
+            <td>${r.detail}</td>
+            <td>Rp ${r.total.toLocaleString("id-ID")}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById("totalOmzet").innerText = omzet.toLocaleString("id-ID");
+    }
+
+    function hapusRiwayat() {
+      if (confirm("Yakin ingin menghapus semua riwayat servis?")) {
+        riwayatServis = [];
+        localStorage.removeItem("bengkel_riwayat");
+        tampilkanRiwayat();
+      }
+    }
+
+    tampilkanRiwayat();
+  </script>
+</body>
+</html>
