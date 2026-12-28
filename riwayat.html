@@ -15,16 +15,23 @@
     nav a:hover { background: #334155; color: white; }
     nav a.active { background: #2563eb; color: white; }
     .container { max-width: 1000px; margin: 16px auto; padding: 0 12px; }
-    .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
-    .card h3 { margin: 0; color: #0f172a; font-size: 17px; }
-    button { padding: 11px 14px; border: none; border-radius: 8px; font-size: 15px; color: white; cursor: pointer; font-weight: bold; }
+    .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .card h3 { margin: 0 0 12px 0; color: #0f172a; font-size: 17px; }
+    input, button { padding: 10px 13px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    button { border: none; color: white; cursor: pointer; font-weight: bold; background: #2563eb; }
+    button:hover { background: #1d4ed8; }
+    .btn-secondary { background: #64748b; }
+    .btn-secondary:hover { background: #475569; }
     .btn-danger { background: #dc2626; }
     .btn-danger:hover { background: #b91c1c; }
     .btn-logout { background: #475569; padding: 7px 12px; font-size: 13px; }
     .btn-logout:hover { background: #334155; }
-    .omzet-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .bulanan-box { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #eff6ff; border: 1px solid #bfdbfe; padding: 14px 16px; border-radius: 10px; }
+    .bulanan-total { font-size: 20px; font-weight: bold; color: #1d4ed8; }
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .omzet-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
     .omzet-badge { font-size: 16px; font-weight: bold; color: #16a34a; background: #f0fdf4; padding: 8px 14px; border-radius: 8px; border: 1px solid #bbf7d0; }
-    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 14px; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
     th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
     th { background: #f8fafc; color: #475569; }
@@ -35,6 +42,9 @@
       .user-area { width: 100%; justify-content: space-between; }
       nav a { flex: 1 1 100%; padding: 10px; }
       .card { padding: 14px; }
+      .bulanan-box { flex-direction: column; align-items: stretch; text-align: center; }
+      .bulanan-box input { width: 100%; }
+      .filter-bar input, .filter-bar button { width: 100%; }
       .omzet-badge { width: 100%; text-align: center; }
       .btn-danger { width: 100%; }
     }
@@ -57,10 +67,30 @@
   </nav>
 
   <div class="container">
+    <!-- 1. Rekap Total Pendapatan Bulanan (Hanya Total Rp) -->
+    <div class="card">
+      <h3>📅 Total Pendapatan Bulanan</h3>
+      <div class="bulanan-box">
+        <div>
+          <label for="filterBulan" style="font-size: 14px; font-weight: bold; display: block; margin-bottom: 4px;">Pilih Bulan:</label>
+          <input type="month" id="filterBulan" onchange="hitungOmzetBulanan()">
+        </div>
+        <div class="bulanan-total">
+          Rp <span id="totalBulanan">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Riwayat Servis & Filter Tanggal Harian -->
     <div class="card">
       <div class="omzet-header">
-        <h3>Riwayat Servis & Laporan Omzet</h3>
-        <div class="omzet-badge">Total Omzet: Rp <span id="totalOmzet">0</span></div>
+        <h3 style="margin: 0;">Riwayat Servis</h3>
+        <div class="omzet-badge"><span id="labelOmzet">Total Omzet</span>: Rp <span id="totalOmzet">0</span></div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="date" id="filterTanggal" onchange="tampilkanRiwayat()">
+        <button class="btn-secondary" onclick="resetFilterTanggal()">Tampilkan Semua</button>
       </div>
 
       <div class="table-wrap">
@@ -97,25 +127,74 @@
 
     let riwayatServis = JSON.parse(localStorage.getItem("bengkel_riwayat")) || [];
 
+    // Ubah format tanggal tersimpan (misal "28/12/2026, 10.45.00" atau "28/12/2026 10.45.00") ke "YYYY-MM-DD"
+    function ambilTanggalISO(strTanggal) {
+      if (!strTanggal) return "";
+      const bagianTanggal = strTanggal.split(/[,\s]+/)[0]; // ambil "DD/MM/YYYY"
+      const parts = bagianTanggal.split("/");
+      if (parts.length !== 3) return "";
+      const hari = parts[0].padStart(2, "0");
+      const bulan = parts[1].padStart(2, "0");
+      const tahun = parts[2];
+      return `${tahun}-${bulan}-${hari}`;
+    }
+
+    // Set bulan default ke bulan saat ini
+    const sekarang = new Date();
+    const bulanSekarang = `${sekarang.getFullYear()}-${String(sekarang.getMonth() + 1).padStart(2, "0")}`;
+    document.getElementById("filterBulan").value = bulanSekarang;
+
+    function hitungOmzetBulanan() {
+      const bulanDipilih = document.getElementById("filterBulan").value; // format "YYYY-MM"
+      let totalBulan = 0;
+
+      riwayatServis.forEach(r => {
+        const iso = ambilTanggalISO(r.tanggal);
+        if (bulanDipilih && iso.startsWith(bulanDipilih)) {
+          totalBulan += Number(r.total) || 0;
+        }
+      });
+
+      document.getElementById("totalBulanan").innerText = totalBulan.toLocaleString("id-ID");
+    }
+
     function tampilkanRiwayat() {
       const tbody = document.getElementById("tabelRiwayat");
+      const tglDipilih = document.getElementById("filterTanggal").value; // format "YYYY-MM-DD"
       tbody.innerHTML = "";
       let omzet = 0;
 
-      riwayatServis.forEach(r => {
-        omzet += r.total;
-        tbody.innerHTML += `
-          <tr>
-            <td>${r.tanggal}</td>
-            <td>${r.pelanggan}</td>
-            <td>${r.plat}</td>
-            <td>${r.detail}</td>
-            <td>Rp ${r.total.toLocaleString("id-ID")}</td>
-          </tr>
-        `;
-      });
+      const dataTampil = tglDipilih
+        ? riwayatServis.filter(r => ambilTanggalISO(r.tanggal) === tglDipilih)
+        : riwayatServis;
+
+      document.getElementById("labelOmzet").innerText = tglDipilih
+        ? `Omzet ${tglDipilih}`
+        : "Total Omzet (Semua)";
+
+      if (dataTampil.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b;">Tidak ada transaksi pada tanggal ini.</td></tr>`;
+      } else {
+        dataTampil.forEach(r => {
+          omzet += Number(r.total) || 0;
+          tbody.innerHTML += `
+            <tr>
+              <td>${r.tanggal}</td>
+              <td>${r.pelanggan}</td>
+              <td>${r.plat}</td>
+              <td>${r.detail}</td>
+              <td>Rp ${(Number(r.total) || 0).toLocaleString("id-ID")}</td>
+            </tr>
+          `;
+        });
+      }
 
       document.getElementById("totalOmzet").innerText = omzet.toLocaleString("id-ID");
+    }
+
+    function resetFilterTanggal() {
+      document.getElementById("filterTanggal").value = "";
+      tampilkanRiwayat();
     }
 
     function hapusRiwayat() {
@@ -123,9 +202,11 @@
         riwayatServis = [];
         localStorage.removeItem("bengkel_riwayat");
         tampilkanRiwayat();
+        hitungOmzetBulanan();
       }
     }
 
+    hitungOmzetBulanan();
     tampilkanRiwayat();
   </script>
 </body>
