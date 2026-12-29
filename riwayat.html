@@ -6,112 +6,149 @@
   <title>Bengkel Sitompul - Riwayat & Laporan Omzet</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; font-size: 15px; }
-    header { background: #0f172a; color: white; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    header h2 { margin: 0; font-size: 18px; }
-    .user-area { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-    nav { background: #1e293b; padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; }
-    nav a { color: #cbd5e1; text-decoration: none; padding: 9px 14px; border-radius: 6px; font-size: 14px; font-weight: bold; text-align: center; }
-    nav a:hover { background: #334155; color: white; }
-    nav a.active { background: #2563eb; color: white; }
-    .container { max-width: 1000px; margin: 16px auto; padding: 0 12px; }
-    .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
-    .card h3 { margin: 0 0 12px 0; color: #0f172a; font-size: 17px; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #faf7f2; color: #1e293b; font-size: 15px; }
+    .app-layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 240px;
+      background: #e8caa4;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .brand { text-align: center; margin-bottom: 24px; }
+    .brand svg { width: 82px; height: 82px; }
+    .brand-name { font-family: Georgia, serif; font-weight: bold; font-size: 15px; color: #111827; margin-top: 4px; letter-spacing: 0.5px; }
+
+    .nav-menu { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .nav-menu a {
+      display: block;
+      width: 100%;
+      text-decoration: none;
+      padding: 13px 20px;
+      border-radius: 16px;
+      background: #f5ebe0;
+      color: #1f2937;
+      font-size: 15px;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+    .nav-menu a:hover { background: #ffffff; }
+    .nav-menu a.active { background: #144d2a; color: #ffffff; font-weight: bold; }
+
+    .sidebar-footer { margin-top: auto; width: 100%; padding-top: 20px; text-align: center; font-size: 13px; color: #3f3a34; }
+    .btn-logout { margin-top: 8px; width: 100%; padding: 10px; border-radius: 12px; background: #b91c1c; color: white; border: none; font-weight: bold; cursor: pointer; }
+    .btn-logout:hover { background: #991b1b; }
+
+    .main-content { flex: 1; padding: 24px; max-width: 1000px; width: 100%; }
+    .card { background: white; padding: 20px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .card h3 { margin: 0 0 12px 0; color: #144d2a; font-size: 18px; }
     input, button { padding: 10px 13px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
-    button { border: none; color: white; cursor: pointer; font-weight: bold; background: #2563eb; }
-    button:hover { background: #1d4ed8; }
+    button { border: none; color: white; cursor: pointer; font-weight: bold; background: #144d2a; }
+    button:hover { background: #0f3a1f; }
     .btn-secondary { background: #64748b; }
     .btn-secondary:hover { background: #475569; }
     .btn-danger { background: #dc2626; }
     .btn-danger:hover { background: #b91c1c; }
-    .btn-logout { background: #475569; padding: 7px 12px; font-size: 13px; }
-    .btn-logout:hover { background: #334155; }
-    .bulanan-box { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #eff6ff; border: 1px solid #bfdbfe; padding: 14px 16px; border-radius: 10px; }
-    .bulanan-total { font-size: 20px; font-weight: bold; color: #1d4ed8; }
+    .bulanan-box { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #f5ebe0; border: 1px solid #e8caa4; padding: 14px 16px; border-radius: 10px; }
+    .bulanan-total { font-size: 20px; font-weight: bold; color: #144d2a; }
     .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
     .omzet-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .omzet-badge { font-size: 16px; font-weight: bold; color: #16a34a; background: #f0fdf4; padding: 8px 14px; border-radius: 8px; border: 1px solid #bbf7d0; }
+    .omzet-badge { font-size: 16px; font-weight: bold; color: #144d2a; background: #ecfdf5; padding: 8px 14px; border-radius: 8px; border: 1px solid #a7f3d0; }
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
     th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
     th { background: #f8fafc; color: #475569; }
 
-    /* Tampilan Khusus HP */
-    @media (max-width: 600px) {
-      header { flex-direction: column; align-items: flex-start; }
-      .user-area { width: 100%; justify-content: space-between; }
-      nav a { flex: 1 1 100%; padding: 10px; }
+    @media (max-width: 700px) {
+      .app-layout { flex-direction: column; }
+      .sidebar { width: 100%; padding: 16px 14px; }
+      .brand { margin-bottom: 14px; }
+      .brand svg { width: 64px; height: 64px; }
+      .main-content { padding: 14px 12px; }
       .card { padding: 14px; }
       .bulanan-box { flex-direction: column; align-items: stretch; text-align: center; }
-      .bulanan-box input { width: 100%; }
-      .filter-bar input, .filter-bar button { width: 100%; }
-      .omzet-badge { width: 100%; text-align: center; }
-      .btn-danger { width: 100%; }
+      .bulanan-box input, .filter-bar input, .filter-bar button, .omzet-badge, .btn-danger { width: 100%; }
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <h2>🔧 Bengkel Sitompul</h2>
-    <div class="user-area">
-      <span id="userLabel"></span>
-      <button class="btn-logout" onclick="logout()">Keluar</button>
-    </div>
-  </header>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="15" cy="44" r="9" stroke="#144d2a" stroke-width="4" fill="#f5ebe0"/>
+          <circle cx="49" cy="44" r="9" stroke="#144d2a" stroke-width="4" fill="#f5ebe0"/>
+          <path d="M15 44L25 27H37L49 44" stroke="#144d2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 27L18 20H13" stroke="#b45309" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M37 27L42 19H49" stroke="#b45309" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 38H38" stroke="#144d2a" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-name">BENGKEL SITOMPUL</div>
+      </div>
 
-  <nav>
-    <a href="dashboard.html">1. Master Sparepart & Jasa</a>
-    <a href="kasir.html">2. Kasir / Nota Servis</a>
-    <a href="riwayat.html" class="active">3. Riwayat & Laporan Omzet</a>
-  </nav>
+      <nav class="nav-menu">
+        <a href="dashboard.html">Master Sparepart</a>
+        <a href="kasir.html">Kasir / Nota</a>
+        <a href="riwayat.html" class="active">Riwayat & Omzet</a>
+      </nav>
 
-  <div class="container">
-    <!-- 1. Rekap Total Pendapatan Bulanan (Hanya Total Rp) -->
-    <div class="card">
-      <h3>📅 Total Pendapatan Bulanan</h3>
-      <div class="bulanan-box">
-        <div>
-          <label for="filterBulan" style="font-size: 14px; font-weight: bold; display: block; margin-bottom: 4px;">Pilih Bulan:</label>
-          <input type="month" id="filterBulan" onchange="hitungOmzetBulanan()">
+      <div class="sidebar-footer">
+        <div id="userLabel"></div>
+        <button class="btn-logout" onclick="logout()">Keluar</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- Total Pendapatan Bulanan -->
+      <div class="card">
+        <h3>Total Pendapatan Bulanan</h3>
+        <div class="bulanan-box">
+          <div>
+            <label for="filterBulan" style="font-size: 14px; font-weight: bold; display: block; margin-bottom: 4px;">Pilih Bulan:</label>
+            <input type="month" id="filterBulan" onchange="hitungOmzetBulanan()">
+          </div>
+          <div class="bulanan-total">
+            Rp <span id="totalBulanan">0</span>
+          </div>
         </div>
-        <div class="bulanan-total">
-          Rp <span id="totalBulanan">0</span>
+      </div>
+
+      <!-- Riwayat Servis & Filter Tanggal -->
+      <div class="card">
+        <div class="omzet-header">
+          <h3 style="margin: 0;">Riwayat Servis</h3>
+          <div class="omzet-badge"><span id="labelOmzet">Total Omzet</span>: Rp <span id="totalOmzet">0</span></div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="date" id="filterTanggal" onchange="tampilkanRiwayat()">
+          <button class="btn-secondary" onclick="resetFilterTanggal()">Tampilkan Semua</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Pelanggan</th>
+                <th>Plat</th>
+                <th>Detail Servis / Sparepart</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="tabelRiwayat"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 15px;">
+          <button class="btn-danger" onclick="hapusRiwayat()">Reset Riwayat</button>
         </div>
       </div>
-    </div>
-
-    <!-- 2. Riwayat Servis & Filter Tanggal Harian -->
-    <div class="card">
-      <div class="omzet-header">
-        <h3 style="margin: 0;">Riwayat Servis</h3>
-        <div class="omzet-badge"><span id="labelOmzet">Total Omzet</span>: Rp <span id="totalOmzet">0</span></div>
-      </div>
-
-      <div class="filter-bar">
-        <input type="date" id="filterTanggal" onchange="tampilkanRiwayat()">
-        <button class="btn-secondary" onclick="resetFilterTanggal()">Tampilkan Semua</button>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Tanggal</th>
-              <th>Pelanggan</th>
-              <th>Plat</th>
-              <th>Detail Servis / Sparepart</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody id="tabelRiwayat"></tbody>
-        </table>
-      </div>
-
-      <div style="margin-top: 15px;">
-        <button class="btn-danger" onclick="hapusRiwayat()">🗑️ Reset Riwayat</button>
-      </div>
-    </div>
+    </main>
   </div>
 
   <script>
@@ -127,42 +164,36 @@
 
     let riwayatServis = JSON.parse(localStorage.getItem("bengkel_riwayat")) || [];
 
-    // Ubah format tanggal tersimpan (misal "28/12/2026, 10.45.00" atau "28/12/2026 10.45.00") ke "YYYY-MM-DD"
     function ambilTanggalISO(strTanggal) {
       if (!strTanggal) return "";
-      const bagianTanggal = strTanggal.split(/[,\s]+/)[0]; // ambil "DD/MM/YYYY"
+      const bagianTanggal = strTanggal.split(/[,\s]+/)[0];
       const parts = bagianTanggal.split("/");
       if (parts.length !== 3) return "";
-      const hari = parts[0].padStart(2, "0");
-      const bulan = parts[1].padStart(2, "0");
-      const tahun = parts[2];
-      return `${tahun}-${bulan}-${hari}`;
+      return `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
     }
 
-    // Set bulan default ke bulan saat ini
     const sekarang = new Date();
     const bulanSekarang = `${sekarang.getFullYear()}-${String(sekarang.getMonth() + 1).padStart(2, "0")}`;
     document.getElementById("filterBulan").value = bulanSekarang;
-    // Set tanggal default ke hari ini
+
     const hariIni = `${sekarang.getFullYear()}-${String(sekarang.getMonth() + 1).padStart(2, "0")}-${String(sekarang.getDate()).padStart(2, "0")}`;
     document.getElementById("filterTanggal").value = hariIni;
-    function hitungOmzetBulanan() {
-      const bulanDipilih = document.getElementById("filterBulan").value; // format "YYYY-MM"
-      let totalBulan = 0;
 
+    function hitungOmzetBulanan() {
+      const bulanDipilih = document.getElementById("filterBulan").value;
+      let totalBulan = 0;
       riwayatServis.forEach(r => {
         const iso = ambilTanggalISO(r.tanggal);
         if (bulanDipilih && iso.startsWith(bulanDipilih)) {
           totalBulan += Number(r.total) || 0;
         }
       });
-
       document.getElementById("totalBulanan").innerText = totalBulan.toLocaleString("id-ID");
     }
 
     function tampilkanRiwayat() {
       const tbody = document.getElementById("tabelRiwayat");
-      const tglDipilih = document.getElementById("filterTanggal").value; // format "YYYY-MM-DD"
+      const tglDipilih = document.getElementById("filterTanggal").value;
       tbody.innerHTML = "";
       let omzet = 0;
 
