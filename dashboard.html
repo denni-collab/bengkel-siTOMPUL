@@ -6,89 +6,154 @@
   <title>Bengkel Sitompul - Master Sparepart & Jasa</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; font-size: 15px; }
-    header { background: #0f172a; color: white; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    header h2 { margin: 0; font-size: 18px; }
-    .user-area { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-    nav { background: #1e293b; padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; }
-    nav a { color: #cbd5e1; text-decoration: none; padding: 9px 14px; border-radius: 6px; font-size: 14px; font-weight: bold; text-align: center; }
-    nav a:hover { background: #334155; color: white; }
-    nav a.active { background: #2563eb; color: white; }
-    .container { max-width: 1000px; margin: 16px auto; padding: 0 12px; }
-    .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
-    .card h3 { margin-top: 0; margin-bottom: 14px; color: #0f172a; font-size: 17px; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #faf7f2; color: #1e293b; font-size: 15px; }
+    .app-layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar Kiri (Mengikuti gaya gambar contoh) */
+    .sidebar {
+      width: 240px;
+      background: #e8caa4;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .brand { text-align: center; margin-bottom: 24px; }
+    .brand svg { width: 82px; height: 82px; }
+    .brand-name { font-family: Georgia, serif; font-weight: bold; font-size: 15px; color: #111827; margin-top: 4px; letter-spacing: 0.5px; }
+
+    .nav-menu { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .nav-menu a {
+      display: block;
+      width: 100%;
+      text-decoration: none;
+      padding: 13px 20px;
+      border-radius: 16px;
+      background: #f5ebe0;
+      color: #1f2937;
+      font-size: 15px;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+    .nav-menu a:hover { background: #ffffff; }
+    .nav-menu a.active {
+      background: #144d2a;
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      width: 100%;
+      padding-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: #3f3a34;
+    }
+    .btn-logout {
+      margin-top: 8px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      background: #b91c1c;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-logout:hover { background: #991b1b; }
+
+    /* Konten Utama */
+    .main-content { flex: 1; padding: 24px; max-width: 1000px; width: 100%; }
+    .card { background: white; padding: 20px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    .card h3 { margin-top: 0; margin-bottom: 14px; color: #144d2a; font-size: 18px; }
     .form-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     input, select, button { padding: 11px 13px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
     input, select { background: #ffffff; flex: 1 1 180px; }
-    button { background: #2563eb; color: white; border: none; cursor: pointer; font-weight: bold; }
-    button:hover { background: #1d4ed8; }
+    button { background: #144d2a; color: white; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { background: #0f3a1f; }
     .btn-danger { background: #dc2626; padding: 7px 12px; font-size: 13px; }
     .btn-danger:hover { background: #b91c1c; }
-    .btn-logout { background: #475569; padding: 7px 12px; font-size: 13px; }
-    .btn-logout:hover { background: #334155; }
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 480px; }
     th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
     th { background: #f8fafc; color: #475569; }
 
     /* Tampilan Khusus HP */
-    @media (max-width: 600px) {
-      header { flex-direction: column; align-items: flex-start; }
-      .user-area { width: 100%; justify-content: space-between; }
-      nav a { flex: 1 1 100%; padding: 10px; }
+    @media (max-width: 700px) {
+      .app-layout { flex-direction: column; }
+      .sidebar { width: 100%; padding: 16px 14px; }
+      .brand { margin-bottom: 14px; }
+      .brand svg { width: 64px; height: 64px; }
+      .main-content { padding: 14px 12px; }
       .card { padding: 14px; }
-      .form-grid input,
-      .form-grid select,
-      .form-grid button { width: 100%; flex: 1 1 100%; }
+      .form-grid input, .form-grid select, .form-grid button { width: 100%; flex: 1 1 100%; }
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <h2>🔧 Bengkel Sitompul</h2>
-    <div class="user-area">
-      <span id="userLabel"></span>
-      <button class="btn-logout" onclick="logout()">Keluar</button>
-    </div>
-  </header>
-
-  <nav>
-    <a href="dashboard.html" class="active">1. Master Sparepart & Jasa</a>
-    <a href="kasir.html">2. Kasir / Nota Servis</a>
-    <a href="riwayat.html">3. Riwayat & Laporan Omzet</a>
-  </nav>
-
-  <div class="container">
-    <div class="card">
-      <h3>Master Sparepart & Jasa Servis</h3>
-      <div class="form-grid">
-        <input type="text" id="namaItem" list="saranSparepart" placeholder="Nama (cth: Oli MPX 1)" oninput="isiHargaOtomatis()">
-        <datalist id="saranSparepart"></datalist>
-        <select id="kategoriItem">
-          <option value="Sparepart">Sparepart</option>
-          <option value="Jasa">Jasa Servis</option>
-        </select>
-        <input type="number" id="hargaItem" placeholder="Harga (tanpa titik, cth: 55000)">
-        <input type="number" id="stokItem" placeholder="Stok awal">
-        <button onclick="tambahData()">+ Simpan Item</button>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <!-- Ikon Lambang Motor -->
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="15" cy="44" r="9" stroke="#144d2a" stroke-width="4" fill="#f5ebe0"/>
+          <circle cx="49" cy="44" r="9" stroke="#144d2a" stroke-width="4" fill="#f5ebe0"/>
+          <path d="M15 44L25 27H37L49 44" stroke="#144d2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 27L18 20H13" stroke="#b45309" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M37 27L42 19H49" stroke="#b45309" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 38H38" stroke="#144d2a" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-name">BENGKEL SITOMPUL</div>
       </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Nama Item</th>
-              <th>Kategori</th>
-              <th>Harga</th>
-              <th>Stok</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="tabelItem"></tbody>
-        </table>
+      <nav class="nav-menu">
+        <a href="dashboard.html" class="active">Master Sparepart</a>
+        <a href="kasir.html">Kasir / Nota</a>
+        <a href="riwayat.html">Riwayat & Omzet</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="userLabel"></div>
+        <button class="btn-logout" onclick="logout()">Keluar</button>
       </div>
-    </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="main-content">
+      <div class="card">
+        <h3>Master Sparepart & Jasa Servis</h3>
+        <div class="form-grid">
+          <input type="text" id="namaItem" list="saranSparepart" placeholder="Nama (cth: Oli MPX 1)" oninput="isiHargaOtomatis()">
+          <datalist id="saranSparepart"></datalist>
+          <select id="kategoriItem">
+            <option value="Sparepart">Sparepart</option>
+            <option value="Jasa">Jasa Servis</option>
+          </select>
+          <input type="number" id="hargaItem" placeholder="Harga (tanpa titik, cth: 55000)">
+          <input type="number" id="stokItem" placeholder="Stok awal">
+          <button onclick="tambahData()">+ Simpan Item</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Item</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Stok</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabelItem"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
   </div>
 
   <script>
@@ -151,7 +216,6 @@
     function tampilkanData() {
       const tbody = document.getElementById("tabelItem");
       tbody.innerHTML = "";
-
       daftarItem.forEach((item, index) => {
         tbody.innerHTML += `
           <tr>
